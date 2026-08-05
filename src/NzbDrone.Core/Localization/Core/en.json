@@ -1,5 +1,12 @@
 {
   "About": "About",
+  "Anticipated": "Anticipated",
+  "Discover": "Discover",
+  "DiscoverLoadError": "Unable to load Discover results",
+  "InLibrary": "In Library",
+  "MostWatched": "Most Watched",
+  "Popular": "Popular",
+  "Trending": "Trending",
   "Absolute": "Absolute",
   "AbsoluteEpisodeNumber": "Absolute Episode Number",
   "AbsoluteEpisodeNumbers": "Absolute Episode Number(s)",

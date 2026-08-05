@@ -79,6 +79,11 @@ const GROUPS: SidebarGroup[] = [
         ],
       },
       {
+        iconName: icons.GLOBE,
+        title: () => translate('Discover'),
+        to: '/discover',
+      },
+      {
         iconName: icons.CALENDAR,
         title: () => translate('Calendar'),
         to: '/calendar',
