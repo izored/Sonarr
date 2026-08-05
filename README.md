@@ -74,6 +74,10 @@ Then deploy over an existing Windows install with the helper script — it stops
 
 **Important on Windows/native installs:** turn **off** Sonarr's built-in auto-update (*Settings → General → Updates*), otherwise it can replace your custom build with an official one. Docker installs are not affected by this.
 
+### With an AI assistant (easiest for non-technical setups)
+
+Not comfortable with the command line? Hand the whole job to an AI coding assistant that has terminal access to your server. See **[docs/INSTALL-WITH-AI.md](docs/INSTALL-WITH-AI.md)** for a ready-to-paste prompt — it detects your platform, backs up your data, installs the feature, and makes it survive updates, checking with you before anything irreversible.
+
 ---
 
 ## Staying current with upstream Sonarr
