@@ -29,6 +29,18 @@ Sonarr is great at *managing* the shows you know you want, but it has no built-i
 - **Posters:** resolved server-side. TMDb poster art is fetched **without an API key** by reading TMDb's public pages; results are cached (24h). List results are cached (30m). Shows with no artwork anywhere are hidden so the grid is always real posters.
 - **Add flow:** reuses Sonarr's existing Add Series UI — nothing is reimplemented, so it behaves exactly like adding a series normally.
 
+> ### ⚠️ Disclaimer: Trakt's future is uncertain
+>
+> The **lists** (trending/popular/anticipated/most-watched) currently come from **Trakt**, and Trakt is actively **tightening API access** — see [Updating Trakt Limits for 2026](https://forums.trakt.tv/t/updating-trakt-limits-for-2026/101592). Community reports indicate creating API connections is becoming **VIP-gated** (roughly one connection per user), plus a Fair-Use rate policy and [Cloudflare blocking](https://github.com/trakt/trakt-api/issues/740) of automated calls.
+>
+> What this means for you:
+> - **Today it works.** This fork reuses Sonarr's own built-in, public Trakt client id — you don't configure or manage any key.
+> - **No guarantees going forward.** Because every install shares that one public key, Trakt could rate-limit, Cloudflare-block, or otherwise restrict it at any time, with no action on your part. The Trakt-powered lists may degrade or stop working, and **that is outside this fork's control**.
+> - **Posters are unaffected** — they come from TMDb, not Trakt.
+> - **Direction of travel:** the resilient path is to source the lists from **TMDb** (which also offers trending/popular/discover endpoints) so the feature no longer depends on Trakt. That's the intended evolution; see [issues](https://github.com/izored/Sonarr/issues).
+>
+> **Use this feature understanding that the Trakt data source is best-effort and may change or break due to decisions made by Trakt, not by this project.**
+
 The whole feature is an **additive diff**: five new files plus three tiny edits (a route, a sidebar entry, and translation strings). That is deliberate — it keeps rebasing on top of upstream Sonarr painless (see [docs/MAINTAINING.md](docs/MAINTAINING.md)).
 
 **Endpoints added:** `GET /api/v5/discover?list={trending|popular|anticipated|watched}` and `GET /api/v5/discover/poster?tmdbId={id}`.
