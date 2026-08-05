@@ -24,6 +24,10 @@ public class DiscoverController : Controller
             ? parsed
             : DiscoverListType.Trending;
 
+        // Clamp caller-supplied limit: guards the upstream request size and keeps
+        // the (listType-limit) cache key space bounded.
+        limit = Math.Clamp(limit, 1, 100);
+
         var resources = _discoverService.GetDiscoverSeries(listType, limit)
             .Select(s => s.MapToResource())
             .ToList();

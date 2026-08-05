@@ -79,6 +79,11 @@ if (Test-Path $binDir) {
     $backup = Join-Path $InstallDir ("bin.backup-" + (Get-Date -Format 'yyyyMMdd-HHmmss'))
     Write-Step "Backing up current bin -> $backup"
     Copy-Item $binDir $backup -Recurse
+
+    # Keep only the 3 most recent backups so they don't accumulate forever.
+    Get-ChildItem $InstallDir -Directory -Filter 'bin.backup-*' |
+        Sort-Object Name -Descending | Select-Object -Skip 3 |
+        ForEach-Object { Remove-Item $_.FullName -Recurse -Force -ErrorAction SilentlyContinue }
 }
 
 Write-Step 'Deploying backend -> bin\ …'
