@@ -1,0 +1,47 @@
+# syntax=docker/dockerfile:1
+
+# ---- Build stage: compile backend (dotnet) + frontend (yarn) from source ----
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+
+# Node 20 + Yarn 1.x for the frontend build
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends curl ca-certificates gnupg \
+ && curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
+ && apt-get install -y --no-install-recommends nodejs \
+ && npm install -g yarn@1.22.19 \
+ && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /src
+COPY . .
+
+# Backend -> /src/_output/net10.0 (framework-dependent, portable)
+RUN dotnet build src/Sonarr.sln -c Release --nologo
+
+# Frontend -> /src/_output/UI
+RUN yarn install --frozen-lockfile \
+ && yarn build
+
+# Assemble the runtime layout: binaries in bin/, UI as a sibling of bin/
+RUN mkdir -p /app/bin /app/UI \
+ && cp -r /src/_output/net10.0/. /app/bin/ \
+ && rm -rf /app/bin/UI \
+ && cp -r /src/_output/UI/. /app/UI/
+
+# ---- Runtime stage ----
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
+
+# Native deps Sonarr expects at runtime
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      libicu-dev libssl-dev mediainfo sqlite3 ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
+
+COPY --from=build /app /app
+
+ENV XDG_CONFIG_HOME=/config \
+    DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=false
+VOLUME ["/config", "/tv", "/downloads"]
+EXPOSE 8989
+
+# Sonarr's data (config.xml, DB, logs) lives in /config; UI resolves to /app/UI
+ENTRYPOINT ["dotnet", "/app/bin/Sonarr.Console.dll", "-nobrowser", "-data=/config"]

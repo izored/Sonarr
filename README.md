@@ -1,85 +1,105 @@
-# <img width="24px" src="./Logo/256.png" alt="Sonarr"></img> Sonarr
+# <img width="24px" src="./Logo/256.png" alt="Sonarr"></img> Sonarr + Discover
 
-[![Translated](https://translate.servarr.com/widget/servarr/sonarr/svg-badge.svg)](https://translate.servarr.com/engage/servarr/)
-[![Backers on Open Collective](https://opencollective.com/Sonarr/backers/badge.svg)](#backers)
-[![Sponsors on Open Collective](https://opencollective.com/Sonarr/sponsors/badge.svg)](#sponsors)
-[![Mega Sponsors on Open Collective](https://opencollective.com/Sonarr/megasponsors/badge.svg)](#mega-sponsors)
+> **An unofficial fork of [Sonarr](https://github.com/Sonarr/Sonarr) that adds a built-in Discover page** for finding new shows to add — trending, popular, anticipated, and most-watched, straight from your Sonarr sidebar.
+>
+> This is **not** an official Sonarr release and is not affiliated with or endorsed by the Sonarr team. It tracks Sonarr's `v5-develop` branch and adds one feature on top. For everything *except* the Discover feature, upstream Sonarr documentation applies.
 
-Sonarr is a PVR for Usenet and BitTorrent users. It can monitor multiple RSS feeds for new episodes of your favorite shows and will grab, sort and rename them. It can also be configured to automatically upgrade the quality of files already downloaded when a better quality format becomes available.
+---
 
-## Getting Started
+## What this fork adds
 
-- [Download/Installation](https://sonarr.tv/#downloads-v3)
-- [FAQ](https://wiki.servarr.com/sonarr/faq)
-- [Wiki](https://wiki.servarr.com/Sonarr)
-- [API Documentation](https://sonarr.tv/docs/api)
-- [Donate](https://sonarr.tv/donate)
+A **Discover** tab in the sidebar (just above Calendar) that helps you find shows to add — instead of only searching by name:
+
+- **Four lists** powered by [Trakt](https://trakt.tv): **Trending · Popular · Anticipated · Most Watched**
+- A **poster grid** with ratings, network, year, status, and synopsis
+- **"In Library" badges** on shows you already track
+- Click a show → hands off to Sonarr's **native Add Series** flow (root folder, quality profile, monitoring — all the usual options)
+- Click a show you already have → jumps to its series page
+
+<!-- Add a screenshot at docs/discover.png and it will show here -->
+<p align="center"><img src="./docs/discover.png" alt="Discover page" width="800"></p>
+
+### Why
+
+Sonarr is great at *managing* the shows you know you want, but it has no built-in way to *discover* new ones — a [long-requested feature](https://github.com/Sonarr/Sonarr/issues/5867) that Radarr has (its Discover tab) but Sonarr does not. This fork fills that gap natively.
+
+### How it works
+
+- **Data:** the trending/popular/anticipated/most-watched lists come from Trakt's public endpoints. The fork **reuses Sonarr's own built-in Trakt client id** (the same one already used for Trakt import lists) — so there is **no API key to configure and no secret to manage**.
+- **Posters:** resolved server-side. TMDb poster art is fetched **without an API key** by reading TMDb's public pages; results are cached (24h). List results are cached (30m). Shows with no artwork anywhere are hidden so the grid is always real posters.
+- **Add flow:** reuses Sonarr's existing Add Series UI — nothing is reimplemented, so it behaves exactly like adding a series normally.
+
+The whole feature is an **additive diff**: five new files plus three tiny edits (a route, a sidebar entry, and translation strings). That is deliberate — it keeps rebasing on top of upstream Sonarr painless (see [docs/MAINTAINING.md](docs/MAINTAINING.md)).
+
+**Endpoints added:** `GET /api/v5/discover?list={trending|popular|anticipated|watched}` and `GET /api/v5/discover/poster?tmdbId={id}`.
+
+---
+
+## Install
+
+> ⚠️ This is a v5 build (based on Sonarr `v5-develop`). Running it will migrate your database to v5, which is **one-way** — [back up](https://wiki.servarr.com/sonarr/system#backup) your database first.
+
+### Docker (recommended for "set and forget")
+
+Docker is the cleanest way to run a custom build long-term: updates come from pulling a new image, so nothing ever self-overwrites your binaries.
+
+```bash
+docker run -d --name sonarr-discover \
+  -p 8989:8989 \
+  -v /path/to/config:/config \
+  -v /path/to/tv:/tv \
+  -v /path/to/downloads:/downloads \
+  ghcr.io/izored/sonarr-discover:latest
+```
+
+Images are built by CI from this repo (see [`.github/workflows/fork-build.yml`](.github/workflows/fork-build.yml)). Build it yourself with the included [`Dockerfile`](Dockerfile): `docker build -t sonarr-discover .`
+
+### Windows (build from source)
+
+Requires **.NET SDK 10.0.302**, **Node 20.11.1**, **Yarn 1.22.19**.
+
+```powershell
+git clone https://github.com/izored/Sonarr.git
+cd Sonarr
+git checkout feature/discover
+dotnet build src/Sonarr.sln -c Release      # backend  -> _output/net10.0
+yarn install; yarn build                    # frontend -> _output/UI
+```
+
+Then deploy over an existing Windows install with the helper script — it stops the service, copies the build, and restarts:
+
+```powershell
+./scripts/Update-SonarrDiscover.ps1
+```
+
+**Important on Windows/native installs:** turn **off** Sonarr's built-in auto-update (*Settings → General → Updates*), otherwise it can replace your custom build with an official one. Docker installs are not affected by this.
+
+---
+
+## Staying current with upstream Sonarr
+
+Because the feature is a clean additive diff, keeping up with Sonarr is a short rebase — full details and a copy-paste workflow are in **[docs/MAINTAINING.md](docs/MAINTAINING.md)**. In short:
+
+```bash
+git fetch upstream
+git rebase upstream/v5-develop   # conflicts are rare (only 3 small shared edits)
+# rebuild + redeploy (or let CI build the Docker image)
+```
+
+---
 
 ## Support
 
-Note: GitHub Issues are for Bugs and Feature Requests Only
+**For issues with the Discover feature or this fork**, use this repo's issue tracker — **please do not** raise fork-specific issues with the upstream Sonarr project. For everything else, upstream Sonarr's excellent resources apply:
 
-- [Forums](https://forums.sonarr.tv/)
-- [Discord](https://discord.gg/M6BvZn5)
-- [GitHub - Bugs and Feature Requests Only](https://github.com/Sonarr/Sonarr/issues)
-- [IRC](https://web.libera.chat/?channels=#sonarr)
-- [Reddit](https://www.reddit.com/r/sonarr)
-- [Wiki](https://wiki.servarr.com/sonarr)
+- [Sonarr Wiki](https://wiki.servarr.com/Sonarr) · [FAQ](https://wiki.servarr.com/sonarr/faq) · [Forums](https://forums.sonarr.tv/) · [Discord](https://discord.gg/M6BvZn5)
 
-## Features
+---
 
-### Current Features
+## Credits & License
 
-- Support for major platforms: Windows, Linux, macOS, Raspberry Pi, etc.
-- Automatically detects new episodes
-- Can scan your existing library and download any missing episodes
-- Can watch for better quality of the episodes you already have and do an automatic upgrade. _eg. from DVD to Blu-Ray_
-- Automatic failed download handling will try another release if one fails
-- Manual search so you can pick any release or to see why a release was not downloaded automatically
-- Fully configurable episode renaming
-- Full integration with SABnzbd and NZBGet
-- Full integration with Kodi, Plex (notification, library update, metadata)
-- Full support for specials and multi-episode releases
-- And a beautiful UI
+This fork stands entirely on the work of the **[Sonarr](https://github.com/Sonarr/Sonarr) team and contributors** — all the hard parts are theirs. Please [support Sonarr](https://opencollective.com/sonarr).
 
-## Contributing
-
-### Development
-
-This project exists thanks to all the people who contribute. [Contribute](CONTRIBUTING.md).
-
-<a href="https://github.com/Sonarr/Sonarr/graphs/contributors"><img src="https://opencollective.com/Sonarr/contributors.svg?width=890&button=false" /></a>
-
-### Supporters
-
-This project would not be possible without the support of our users and software providers.
-[**Become a sponsor or backer**](https://opencollective.com/sonarr) to help us out!
-
-#### Mega Sponsors
-
-[![Sponsors](https://opencollective.com/sonarr/tiers/mega-sponsor.svg?width=890)](https://opencollective.com/sonarr/contribute/mega-sponsor-21443/checkout)
-
-#### Sponsors
-
-[![Flexible Sponsors](https://opencollective.com/sonarr/sponsors.svg?width=890)](https://opencollective.com/sonarr/contribute/sponsor-21457/checkout)
-
-#### Backers
-
-[![Backers](https://opencollective.com/sonarr/backers.svg?width=890)](https://opencollective.com/sonarr/contribute/backer-21442/checkout)
-
-#### JetBrains
-
-Thank you to [<img src="https://resources.jetbrains.com/storage/products/company/brand/logos/jetbrains.png" alt="JetBrains" width="96">](http://www.jetbrains.com/) for providing us with free licenses to their great tools
-
-[<img src="https://resources.jetbrains.com/storage/products/company/brand/logos/TeamCity.png" alt="TeamCity" width="64">](http://www.jetbrains.com/teamcity/)
-
-[<img src="https://resources.jetbrains.com/storage/products/company/brand/logos/ReSharper.png" alt="ReSharper" width="64">](http://www.jetbrains.com/resharper/)
-
-[<img src="https://resources.jetbrains.com/storage/products/company/brand/logos/dotTrace.png" alt="dotTrace" width="64">](http://www.jetbrains.com/dottrace/)
-
-[<img src="https://resources.jetbrains.com/storage/products/company/brand/logos/Rider.png" alt="Rider" width="64">](http://www.jetbrains.com/rider/)
-
-### Licenses
-
-- [GNU GPL v3](http://www.gnu.org/licenses/gpl.html)
-- Copyright 2010-2025
+- Licensed under [GNU GPL v3](http://www.gnu.org/licenses/gpl.html), same as upstream Sonarr.
+- Sonarr is Copyright 2010-2025 the Sonarr contributors.
+- The "Sonarr" name and logo belong to the Sonarr project; this fork uses them only to indicate its origin and is not an official Sonarr product.
