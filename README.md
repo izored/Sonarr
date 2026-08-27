@@ -26,7 +26,7 @@ Sonarr is great at *managing* the shows you know you want, but it has no built-i
 ### How it works
 
 - **Data:** the trending/popular/anticipated/most-watched lists come from Trakt's public endpoints. The fork **reuses Sonarr's own built-in Trakt client id** (the same one already used for Trakt import lists) — so there is **no API key to configure and no secret to manage**.
-- **Posters:** resolved server-side. TMDb poster art is fetched **without an API key** by reading TMDb's public pages; results are cached (24h). List results are cached (30m). Shows with no artwork anywhere are hidden so the grid is always real posters.
+- **Posters:** resolved server-side. TMDb poster art is fetched **without an API key** by reading TMDb's public pages; results are cached (24h). List results are cached (30m). The grid renders as soon as the list arrives and posters fill in progressively as each lookup returns, so one slow lookup never holds up the page; each lookup is capped at 8s, and a show whose artwork can't be found still appears, with a titled placeholder in place of the poster.
 - **Add flow:** reuses Sonarr's existing Add Series UI — nothing is reimplemented, so it behaves exactly like adding a series normally.
 
 > ### ⚠️ Disclaimer: Trakt's future is uncertain

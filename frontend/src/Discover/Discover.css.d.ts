@@ -10,6 +10,7 @@ interface CssExports {
   'meta': string;
   'overview': string;
   'poster': string;
+  'posterPlaceholder': string;
   'posterWrap': string;
   'rating': string;
   'tab': string;

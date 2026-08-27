@@ -43,10 +43,15 @@ const TABS: { key: string; label: string }[] = [
   { key: 'watched', label: 'MostWatched' },
 ];
 
+// Poster lookups go out to TMDB one show at a time and an individual show can
+// stall for a minute. Cap each one so a single straggler cannot hold up the
+// rest of the grid; a show that times out simply renders without a poster.
+const POSTER_TIMEOUT = 8000;
+
 async function resolvePosters(
-  shows: readonly DiscoverSeries[]
-): Promise<Record<number, string | null>> {
-  const result: Record<number, string | null> = {};
+  shows: readonly DiscoverSeries[],
+  onResolved: (tmdbId: number, poster: string | null) => void
+): Promise<void> {
   const queue = [...shows];
 
   const worker = async () => {
@@ -58,7 +63,6 @@ async function resolvePosters(
       }
 
       if (!show.tmdbId) {
-        result[show.tmdbId] = null;
         continue;
       }
 
@@ -66,25 +70,23 @@ async function resolvePosters(
         const res = await fetchJson<{ poster: string | null }, unknown>({
           path: `${getQueryPath('/discover/poster')}?tmdbId=${show.tmdbId}`,
           headers: { 'X-Api-Key': window.Sonarr.apiKey },
+          timeout: POSTER_TIMEOUT,
         });
 
-        result[show.tmdbId] = res.poster ?? null;
+        onResolved(show.tmdbId, res.poster ?? null);
       } catch {
-        result[show.tmdbId] = null;
+        onResolved(show.tmdbId, null);
       }
     }
   };
 
   await Promise.all(Array.from({ length: 6 }, worker));
-
-  return result;
 }
 
 function Discover() {
   const navigate = useNavigate();
   const [activeList, setActiveList] = useState('trending');
   const [posters, setPosters] = useState<Record<number, string | null>>({});
-  const [isResolvingPosters, setIsResolvingPosters] = useState(false);
 
   const {
     data: shows,
@@ -103,13 +105,13 @@ function Discover() {
     }
 
     let cancelled = false;
-    setIsResolvingPosters(true);
     setPosters({});
 
-    resolvePosters(shows).then((map) => {
+    // Publish each poster as it arrives rather than awaiting the whole batch,
+    // so the grid fills in progressively instead of blocking on the slowest.
+    resolvePosters(shows, (tmdbId, poster) => {
       if (!cancelled) {
-        setPosters(map);
-        setIsResolvingPosters(false);
+        setPosters((prev) => ({ ...prev, [tmdbId]: poster }));
       }
     });
 
@@ -129,10 +131,10 @@ function Discover() {
     return map;
   }, [library]);
 
-  const visibleShows = useMemo(
-    () => (shows ?? []).filter((s) => posters[s.tmdbId]),
-    [shows, posters]
-  );
+  // Every show from the list is shown. Filtering on a resolved poster used to
+  // hide shows whose TMDB lookup failed or timed out, which emptied the grid
+  // entirely when TMDB was unreachable.
+  const visibleShows = shows ?? [];
 
   const handleCardPress = (show: DiscoverSeries) => {
     if (show.tvdbId && libraryTvdbIds.has(show.tvdbId)) {
@@ -148,7 +150,9 @@ function Discover() {
     navigate(`/add/new?term=${encodeURIComponent(show.title)}`);
   };
 
-  const isLoading = isFetching || isResolvingPosters;
+  // Only the list itself gates the grid; posters arrive afterwards. Keeping the
+  // already-rendered grid during a background refetch avoids a spinner flash.
+  const isLoading = isFetching && !shows;
 
   return (
     <PageContent title={translate('Discover')}>
@@ -198,12 +202,18 @@ function Discover() {
                   onClick={() => handleCardPress(show)}
                 >
                   <div className={styles.posterWrap}>
-                    <img
-                      className={styles.poster}
-                      src={posters[show.tmdbId] as string}
-                      alt={show.title}
-                      loading="lazy"
-                    />
+                    {posters[show.tmdbId] ? (
+                      <img
+                        className={styles.poster}
+                        src={posters[show.tmdbId] as string}
+                        alt={show.title}
+                        loading="lazy"
+                      />
+                    ) : (
+                      <div className={styles.posterPlaceholder}>
+                        {show.title}
+                      </div>
+                    )}
 
                     {inLibrary ? (
                       <div className={styles.badge}>
