@@ -74,7 +74,17 @@ if (-not (Test-Path (Join-Path $uiOut 'index.html'))) {
 Write-Step "Stopping service '$ServiceName'…"
 if (Get-Service $ServiceName -ErrorAction SilentlyContinue) {
     Stop-Service $ServiceName
-    Start-Sleep -Seconds 3
+
+    # The service can report Stopped while Sonarr.Console.exe is still shutting
+    # down (seen: ~30 s). Starting again before it exits makes the new instance
+    # quit with "Another instance is already running", so wait for the process.
+    $deadline = (Get-Date).AddSeconds(90)
+    while ((Get-Process -Name 'Sonarr.Console' -ErrorAction SilentlyContinue) -and (Get-Date) -lt $deadline) {
+        Start-Sleep -Seconds 1
+    }
+    if (Get-Process -Name 'Sonarr.Console' -ErrorAction SilentlyContinue) {
+        throw 'Sonarr.Console.exe is still running 90 s after the service stopped. Deploy aborted.'
+    }
 }
 
 # Safety backup of the current bin (once per deploy)
