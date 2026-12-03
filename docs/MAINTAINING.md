@@ -4,14 +4,14 @@ The goal of this document: **keep the Discover feature working on top of a movin
 
 ## The core idea: keep the diff additive
 
-Upstream Sonarr (`Sonarr/Sonarr`, branch `develop`) moves fast. A fork rots when it carries a large, tangled diff that conflicts on every sync. This fork is designed the opposite way — the Discover feature is almost entirely **new files**, with only **three** small edits to files upstream also touches:
+Upstream Sonarr (`Sonarr/Sonarr`, branch `develop`) moves fast. A fork rots when it carries a large, tangled diff that conflicts on every sync. This fork is designed the opposite way — the Discover feature is almost entirely **new files**, with only **four** small edits to files upstream also touches:
 
 | Kind | Files |
 |------|-------|
 | **New (never conflict)** | `src/NzbDrone.Core/Discover/*`, `src/Sonarr.Api.V5/Discover/*`, `frontend/src/Discover/*`, `scripts/Update-SonarrDiscover.ps1`, `Dockerfile`, `.github/workflows/fork-build.yml`, `docs/*` |
-| **Small shared edits (occasional conflicts)** | `frontend/src/App/AppRoutes.tsx` (one route), `frontend/src/Components/Page/Sidebar/PageSidebar.tsx` (one nav item), `src/NzbDrone.Core/Localization/Core/en.json` (a few strings) |
+| **Small shared edits (occasional conflicts)** | `frontend/src/App/AppRoutes.tsx` (one route), `frontend/src/Components/Page/Sidebar/PageSidebar.tsx` (one nav item), `frontend/src/System/Status/MoreInfo/MoreInfo.tsx` (one `<ForkInfo />` line), `src/NzbDrone.Core/Localization/Core/en.json` (a few strings) |
 
-Only those three shared edits can ever conflict, and each is a tiny, obvious insertion. **When adding to this fork, prefer new files over editing upstream ones.** That is what keeps sync cheap.
+Only those four shared edits can ever conflict, and each is a tiny, obvious insertion. **When adding to this fork, prefer new files over editing upstream ones.** That is what keeps sync cheap.
 
 ## Remotes
 
@@ -32,7 +32,7 @@ git rebase upstream/develop
 ```
 
 - **No conflicts?** Rebuild and you're done.
-- **Conflicts?** They'll be in one of the three shared files above. Open each, keep both upstream's change and the Discover insertion (route / nav item / strings), then `git add <file>` and `git rebase --continue`.
+- **Conflicts?** They'll be in one of the four shared files above. Open each, keep both upstream's change and the Discover insertion (route / nav item / fork rows / strings), then `git add <file>` and `git rebase --continue`.
 
 Then force-push the rebased branch to your fork:
 
@@ -60,7 +60,7 @@ git push --force-with-lease origin feature/discover
 
 > **Note:** GitHub only runs scheduled workflows from the repository's **default branch**. This fork's default branch is still `v5-develop`, which does not carry this workflow, so the weekly run has never fired. Make `feature/discover` the default branch (repo **Settings → General → Default branch**) to turn it on; until then, sync by hand with the routine above.
 
-If the weekly auto-rebase **fails** (a real conflict in one of the three shared files), the workflow stops and leaves `feature/discover` untouched, so you can resolve it by hand with the routine above. This means the fork keeps itself current for free most weeks, and only asks for you when upstream actually touches the same lines.
+If the weekly auto-rebase **fails** (a real conflict in one of the four shared files), the workflow stops and leaves `feature/discover` untouched, so you can resolve it by hand with the routine above. This means the fork keeps itself current for free most weeks, and only asks for you when upstream actually touches the same lines.
 
 ## Don't let the built-in updater fight you (bare-metal only)
 

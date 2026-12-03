@@ -4,12 +4,15 @@ import DescriptionListItemDescription from 'Components/DescriptionList/Descripti
 import DescriptionListItemTitle from 'Components/DescriptionList/DescriptionListItemTitle';
 import FieldSet from 'Components/FieldSet';
 import Link from 'Components/Link/Link';
+import ForkInfo from 'Discover/ForkInfo';
 import translate from 'Utilities/String/translate';
 
 function MoreInfo() {
   return (
     <FieldSet legend={translate('MoreInfo')}>
       <DescriptionList>
+        <ForkInfo />
+
         <DescriptionListItemTitle>
           {translate('HomePage')}
         </DescriptionListItemTitle>

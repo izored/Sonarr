@@ -41,7 +41,7 @@ Sonarr is great at *managing* the shows you know you want, but it has no built-i
 >
 > **Use this feature understanding that the Trakt data source is best-effort and may change or break due to decisions made by Trakt, not by this project.**
 
-The whole feature is an **additive diff**: five new files plus three tiny edits (a route, a sidebar entry, and translation strings). That is deliberate — it keeps rebasing on top of upstream Sonarr painless (see [docs/MAINTAINING.md](docs/MAINTAINING.md)).
+The whole feature is an **additive diff**: new files plus four tiny edits (a route, a sidebar entry, the fork rows in System → Status → More Info, and translation strings). That is deliberate — it keeps rebasing on top of upstream Sonarr painless (see [docs/MAINTAINING.md](docs/MAINTAINING.md)).
 
 **Endpoint added:** `GET /api/v5/discover?list={trending|popular|anticipated|watched}` (each show carries its `poster` URL).
 
@@ -98,7 +98,7 @@ Because the feature is a clean additive diff, keeping up with Sonarr is a short 
 
 ```bash
 git fetch upstream
-git rebase upstream/develop   # conflicts are rare (only 3 small shared edits)
+git rebase upstream/develop   # conflicts are rare (only 4 small shared edits)
 # rebuild + redeploy (or let CI build the Docker image)
 ```
 
