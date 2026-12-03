@@ -16,8 +16,7 @@ A **Discover** tab in the sidebar (just above Calendar) that helps you find show
 - Click a show → hands off to Sonarr's **native Add Series** flow (root folder, quality profile, monitoring — all the usual options)
 - Click a show you already have → jumps to its series page
 
-<!-- Add a screenshot at docs/discover.png and it will show here -->
-<p align="center"><img src="./docs/discover.png" alt="Discover page" width="800"></p>
+<p align="center"><img src="./docs/discover.jpg" alt="Discover page: a grid of trending show posters with ratings and In Library badges" width="800"></p>
 
 ### Why
 
