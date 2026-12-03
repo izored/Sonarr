@@ -4,7 +4,7 @@ The goal of this document: **keep the Discover feature working on top of a movin
 
 ## The core idea: keep the diff additive
 
-Upstream Sonarr (`Sonarr/Sonarr`, branch `v5-develop`) moves fast. A fork rots when it carries a large, tangled diff that conflicts on every sync. This fork is designed the opposite way — the Discover feature is almost entirely **new files**, with only **three** small edits to files upstream also touches:
+Upstream Sonarr (`Sonarr/Sonarr`, branch `develop`) moves fast. A fork rots when it carries a large, tangled diff that conflicts on every sync. This fork is designed the opposite way — the Discover feature is almost entirely **new files**, with only **three** small edits to files upstream also touches:
 
 | Kind | Files |
 |------|-------|
@@ -28,7 +28,7 @@ If `upstream` is missing: `git remote add upstream https://github.com/Sonarr/Son
 ```bash
 git fetch upstream
 git checkout feature/discover
-git rebase upstream/v5-develop
+git rebase upstream/develop
 ```
 
 - **No conflicts?** Rebuild and you're done.
@@ -56,7 +56,9 @@ git push --force-with-lease origin feature/discover
 [`.github/workflows/fork-build.yml`](../.github/workflows/fork-build.yml) runs:
 
 - **on push** to `feature/discover` — builds and publishes the Docker image, and
-- **on a weekly schedule** — attempts a clean rebase onto the latest `upstream/v5-develop` and, if it succeeds with no conflicts, rebuilds and republishes.
+- **on a weekly schedule** — attempts a clean rebase onto the latest `upstream/develop` and, if it succeeds with no conflicts, rebuilds and republishes.
+
+> **Note:** GitHub only runs scheduled workflows from the repository's **default branch**. This fork's default branch is still `v5-develop`, which does not carry this workflow, so the weekly run has never fired. Make `feature/discover` the default branch (repo **Settings → General → Default branch**) to turn it on; until then, sync by hand with the routine above.
 
 If the weekly auto-rebase **fails** (a real conflict in one of the three shared files), the workflow stops and leaves `feature/discover` untouched, so you can resolve it by hand with the routine above. This means the fork keeps itself current for free most weeks, and only asks for you when upstream actually touches the same lines.
 

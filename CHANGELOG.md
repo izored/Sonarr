@@ -5,7 +5,7 @@ and the fork's own tooling and docs. For everything else, see upstream Sonarr's
 [release notes](https://github.com/Sonarr/Sonarr/releases).
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
-This fork tracks upstream `v5-develop` continuously and does not cut its own
+This fork tracks upstream `develop` continuously and does not cut its own
 versioned releases, so changes are grouped under dated headings.
 
 ## Unreleased

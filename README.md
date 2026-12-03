@@ -2,7 +2,7 @@
 
 > **An unofficial fork of [Sonarr](https://github.com/Sonarr/Sonarr) that adds a built-in Discover page** for finding new shows to add — trending, popular, anticipated, and most-watched, straight from your Sonarr sidebar.
 >
-> This is **not** an official Sonarr release and is not affiliated with or endorsed by the Sonarr team. It tracks Sonarr's `v5-develop` branch and adds one feature on top. For everything *except* the Discover feature, upstream Sonarr documentation applies.
+> This is **not** an official Sonarr release and is not affiliated with or endorsed by the Sonarr team. It tracks Sonarr's `develop` branch and adds one feature on top. For everything *except* the Discover feature, upstream Sonarr documentation applies.
 
 ---
 
@@ -49,7 +49,7 @@ The whole feature is an **additive diff**: five new files plus three tiny edits 
 
 ## Install
 
-> ⚠️ This is a v5 build (based on Sonarr `v5-develop`). Running it will migrate your database to v5, which is **one-way** — [back up](https://wiki.servarr.com/sonarr/system#backup) your database first.
+> ⚠️ This is a v5 build (based on Sonarr `develop`). Running it will migrate your database to v5, which is **one-way** — [back up](https://wiki.servarr.com/sonarr/system#backup) your database first.
 
 ### Docker (recommended for "set and forget")
 
@@ -98,7 +98,7 @@ Because the feature is a clean additive diff, keeping up with Sonarr is a short 
 
 ```bash
 git fetch upstream
-git rebase upstream/v5-develop   # conflicts are rare (only 3 small shared edits)
+git rebase upstream/develop   # conflicts are rare (only 3 small shared edits)
 # rebuild + redeploy (or let CI build the Docker image)
 ```
 

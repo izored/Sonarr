@@ -9,7 +9,7 @@
     service, copies the output into place (v5 serves its UI from
     <InstallDir>\UI, NOT <InstallDir>\bin\UI), and restarts the service.
 
-    Run this from the repo root after `git rebase upstream/v5-develop`, or any
+    Run this from the repo root after `git rebase upstream/develop`, or any
     time you want to redeploy the latest build.
 
 .PARAMETER InstallDir

@@ -19,7 +19,7 @@ env:
   IMAGE: ghcr.io/${{ github.repository_owner }}/sonarr-discover
 
 jobs:
-  # On the weekly schedule only: rebase feature/discover onto upstream/v5-develop.
+  # On the weekly schedule only: rebase feature/discover onto upstream/develop.
   # If it conflicts, the job fails loudly and leaves the branch untouched so a
   # human can resolve it (see docs/MAINTAINING.md).
   sync-upstream:
@@ -34,17 +34,17 @@ jobs:
           fetch-depth: 0
           token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Rebase onto upstream/v5-develop
+      - name: Rebase onto upstream/develop
         run: |
           git config user.name "DIR"
           git config user.email "dev@izo.red"
           git remote add upstream https://github.com/Sonarr/Sonarr.git
-          git fetch upstream v5-develop
-          if git rebase upstream/v5-develop; then
+          git fetch upstream develop
+          if git rebase upstream/develop; then
             echo "Rebase clean."
             git push --force-with-lease origin feature/discover
           else
-            echo "::error::Rebase onto upstream/v5-develop hit conflicts. Resolve manually (docs/MAINTAINING.md)."
+            echo "::error::Rebase onto upstream/develop hit conflicts. Resolve manually (docs/MAINTAINING.md)."
             git rebase --abort
             exit 1
           fi

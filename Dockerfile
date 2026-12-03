@@ -3,17 +3,17 @@
 # The SDK image must match global.json exactly: the floating sdk:10.0 tag moves to
 # newer feature bands (e.g. 10.0.4xx), which global.json rejects. CI passes the
 # version read from global.json; this default only applies to a local build.
-ARG DOTNET_SDK_VERSION=10.0.302
+ARG DOTNET_SDK_VERSION=10.0.404
 
 # ---- Build stage: compile backend (dotnet) + frontend (yarn) from source ----
 FROM mcr.microsoft.com/dotnet/sdk:${DOTNET_SDK_VERSION} AS build
 
-# Node 20 + Yarn 1.x for the frontend build
+# Node 24 + Yarn 1.x for the frontend build (versions from package.json "volta")
 RUN apt-get update \
  && apt-get install -y --no-install-recommends curl ca-certificates gnupg \
- && curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
+ && curl -fsSL https://deb.nodesource.com/setup_24.x | bash - \
  && apt-get install -y --no-install-recommends nodejs \
- && npm install -g yarn@1.22.19 \
+ && npm install -g yarn@1.22.22 \
  && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /src

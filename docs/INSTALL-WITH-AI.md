@@ -29,7 +29,7 @@ survive updates — checking with you before anything irreversible.
 > - **If I already run Sonarr in Docker:** the cleanest option is to build the fork's image from source (it ships a `Dockerfile`) or use a published image if one exists, then run it against a **copy** of my config volume. Prefer this.
 > - **If Sonarr is a native/service install:** build from source and deploy over my install (Step 3).
 >
-> **Step 3 — Build from source (native installs).** Install the exact toolchain the fork needs: **.NET SDK 10.0.302**, **Node.js 20.11.1**, **Yarn 1.22.19**. Then:
+> **Step 3 — Build from source (native installs).** Install the exact toolchain the fork needs: **.NET SDK 10.0.404**, **Node.js 24.19.0**, **Yarn 1.22.22**. Then:
 > ```
 > git clone https://github.com/izored/Sonarr.git
 > cd Sonarr && git checkout feature/discover
@@ -44,7 +44,7 @@ survive updates — checking with you before anything irreversible.
 >
 > **Step 6 — Verify.** Confirm the service is running; `GET /api/v5/discover?list=trending&limit=3` returns shows (with my API key header `X-Api-Key`); my series count is unchanged; the web UI loads and shows a **Discover** tab in the sidebar above Calendar. Report the results.
 >
-> **Step 7 — Tell me how to keep it.** Explain, briefly: (a) my install won't auto-update anymore, by design; (b) to pull in newer Sonarr later while keeping Discover, the fork stays current by rebasing on upstream — `git fetch upstream && git rebase upstream/v5-develop` (rarely conflicts because it's an additive diff), then rebuild and redeploy; (c) the repo includes `scripts/Update-SonarrDiscover.ps1` (Windows) that rebuilds and redeploys in one command; (d) where my backups are, in case I want to roll back.
+> **Step 7 — Tell me how to keep it.** Explain, briefly: (a) my install won't auto-update anymore, by design; (b) to pull in newer Sonarr later while keeping Discover, the fork stays current by rebasing on upstream — `git fetch upstream && git rebase upstream/develop` (rarely conflicts because it's an additive diff), then rebuild and redeploy; (c) the repo includes `scripts/Update-SonarrDiscover.ps1` (Windows) that rebuilds and redeploys in one command; (d) where my backups are, in case I want to roll back.
 >
 > Work step by step, confirm the irreversible parts with me first, and keep my data safe.
 
