@@ -6,11 +6,11 @@ import LoadingIndicator from 'Components/Loading/LoadingIndicator';
 import PageContent from 'Components/Page/PageContent';
 import PageContentBody from 'Components/Page/PageContentBody';
 import PageToolbar from 'Components/Page/Toolbar/PageToolbar';
-import PageToolbarSection from 'Components/Page/Toolbar/PageToolbarSection';
+import ToolbarItem from 'Components/Page/Toolbar/ToolbarItem';
 import useApiQuery from 'Helpers/Hooks/useApiQuery';
 import { kinds } from 'Helpers/Props';
 import translate from 'Utilities/String/translate';
-import styles from './Discover.css';
+import styles from './Discover.module.css';
 
 interface DiscoverSeries {
   title: string;
@@ -120,7 +120,8 @@ function Discover() {
   return (
     <PageContent title={translate('Discover')}>
       <PageToolbar>
-        <PageToolbarSection>
+        {/* Pinned: the list tabs are the page's only control, never fold them into the overflow menu. */}
+        <ToolbarItem id="discoverLists" pinned={true}>
           <div className={styles.tabs}>
             {TABS.map((tab) => (
               <button
@@ -136,7 +137,7 @@ function Discover() {
               </button>
             ))}
           </div>
-        </PageToolbarSection>
+        </ToolbarItem>
       </PageToolbar>
 
       <PageContentBody>
