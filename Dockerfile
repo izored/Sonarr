@@ -1,7 +1,12 @@
 # syntax=docker/dockerfile:1
 
+# The SDK image must match global.json exactly: the floating sdk:10.0 tag moves to
+# newer feature bands (e.g. 10.0.4xx), which global.json rejects. CI passes the
+# version read from global.json; this default only applies to a local build.
+ARG DOTNET_SDK_VERSION=10.0.302
+
 # ---- Build stage: compile backend (dotnet) + frontend (yarn) from source ----
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:${DOTNET_SDK_VERSION} AS build
 
 # Node 20 + Yarn 1.x for the frontend build
 RUN apt-get update \
