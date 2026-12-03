@@ -42,8 +42,9 @@ $uiOut = Join-Path $output 'UI'
 
 function Write-Step($msg) { Write-Host "==> $msg" -ForegroundColor Cyan }
 
-# Ensure the toolchain is reachable this session
-$env:PATH = "$env:ProgramFiles\dotnet;$env:ProgramFiles\nodejs;$env:APPDATA\npm;" + $env:PATH
+# Ensure the toolchain is reachable this session. Appended, not prepended, so a
+# newer Node put first on PATH by the caller (package.json "volta" pins it) wins.
+$env:PATH = $env:PATH + ";$env:ProgramFiles\dotnet;$env:ProgramFiles\nodejs;$env:APPDATA\npm"
 
 if (-not $SkipBuild) {
     Write-Step 'Building backend (dotnet)…'
