@@ -26,7 +26,7 @@ Sonarr is great at *managing* the shows you know you want, but it has no built-i
 ### How it works
 
 - **Data:** the trending/popular/anticipated/most-watched lists come from Trakt's public endpoints. The fork **reuses Sonarr's own built-in Trakt client id** (the same one already used for Trakt import lists) — so there is **no API key to configure and no secret to manage**.
-- **Posters:** resolved server-side. TMDb poster art is fetched **without an API key** by reading TMDb's public pages; results are cached (24h). List results are cached (30m). The grid renders as soon as the list arrives and posters fill in progressively as each lookup returns, so one slow lookup never holds up the page; each lookup is capped at 8s, and a show whose artwork can't be found still appears, with a titled placeholder in place of the poster.
+- **Posters:** come from Trakt in the same request as the list (`extended=images`), so there is no per-show lookup. List results are cached (30m). A show without artwork, or whose image fails to load, still appears with a titled placeholder in place of the poster. (Earlier builds scraped TMDb's public pages; TMDb now puts those behind a bot challenge, so that path was removed.)
 - **Add flow:** reuses Sonarr's existing Add Series UI — nothing is reimplemented, so it behaves exactly like adding a series normally.
 
 > ### ⚠️ Disclaimer: Trakt's future is uncertain
@@ -36,14 +36,14 @@ Sonarr is great at *managing* the shows you know you want, but it has no built-i
 > What this means for you:
 > - **Today it works.** This fork reuses Sonarr's own built-in, public Trakt client id — you don't configure or manage any key.
 > - **No guarantees going forward.** Because every install shares that one public key, Trakt could rate-limit, Cloudflare-block, or otherwise restrict it at any time, with no action on your part. The Trakt-powered lists may degrade or stop working, and **that is outside this fork's control**.
-> - **Posters are unaffected** — they come from TMDb, not Trakt.
+> - **Posters depend on Trakt too** — they arrive with the list. If the lists stop working, so do the posters.
 > - **Direction of travel:** the resilient path is to source the lists from **TMDb** (which also offers trending/popular/discover endpoints) so the feature no longer depends on Trakt. That's the intended evolution; see [issues](https://github.com/izored/Sonarr/issues).
 >
 > **Use this feature understanding that the Trakt data source is best-effort and may change or break due to decisions made by Trakt, not by this project.**
 
 The whole feature is an **additive diff**: five new files plus three tiny edits (a route, a sidebar entry, and translation strings). That is deliberate — it keeps rebasing on top of upstream Sonarr painless (see [docs/MAINTAINING.md](docs/MAINTAINING.md)).
 
-**Endpoints added:** `GET /api/v5/discover?list={trending|popular|anticipated|watched}` and `GET /api/v5/discover/poster?tmdbId={id}`.
+**Endpoint added:** `GET /api/v5/discover?list={trending|popular|anticipated|watched}` (each show carries its `poster` URL).
 
 ---
 

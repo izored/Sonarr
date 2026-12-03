@@ -24,6 +24,13 @@ namespace NzbDrone.Core.Discover
         public int? Runtime { get; set; }
         public List<string> Genres { get; set; }
         public DiscoverTraktIds Ids { get; set; }
+        public DiscoverTraktImages Images { get; set; }
+    }
+
+    // Returned with extended=images. URLs come without a scheme, e.g. "media.trakt.tv/shows/1/medium/poster.webp".
+    public class DiscoverTraktImages
+    {
+        public List<string> Poster { get; set; }
     }
 
     // Trending/anticipated/watched wrap the show; popular returns the show directly.

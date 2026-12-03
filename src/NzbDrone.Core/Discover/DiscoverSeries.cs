@@ -16,6 +16,7 @@ namespace NzbDrone.Core.Discover
         public string Network { get; set; }
         public string Status { get; set; }
         public int? Runtime { get; set; }
+        public string Poster { get; set; }
 
         // List-specific popularity signals (only some are populated per list type)
         public int? Watchers { get; set; }

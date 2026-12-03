@@ -16,13 +16,9 @@ public class DiscoverSeriesResource
     public string? Network { get; set; }
     public string? Status { get; set; }
     public int? Runtime { get; set; }
+    public string? Poster { get; set; }
     public int? Watchers { get; set; }
     public int? ListCount { get; set; }
-}
-
-public class DiscoverPosterResource
-{
-    public string? Poster { get; set; }
 }
 
 public static class DiscoverSeriesResourceMapper
@@ -43,6 +39,7 @@ public static class DiscoverSeriesResourceMapper
             Network = model.Network,
             Status = model.Status,
             Runtime = model.Runtime,
+            Poster = model.Poster,
             Watchers = model.Watchers,
             ListCount = model.ListCount
         };

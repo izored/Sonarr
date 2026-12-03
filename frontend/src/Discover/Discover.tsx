@@ -1,5 +1,5 @@
 import classNames from 'classnames';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Alert from 'Components/Alert';
 import LoadingIndicator from 'Components/Loading/LoadingIndicator';
@@ -9,8 +9,6 @@ import PageToolbar from 'Components/Page/Toolbar/PageToolbar';
 import PageToolbarSection from 'Components/Page/Toolbar/PageToolbarSection';
 import useApiQuery from 'Helpers/Hooks/useApiQuery';
 import { kinds } from 'Helpers/Props';
-import fetchJson from 'Utilities/Fetch/fetchJson';
-import getQueryPath from 'Utilities/Fetch/getQueryPath';
 import translate from 'Utilities/String/translate';
 import styles from './Discover.css';
 
@@ -27,6 +25,7 @@ interface DiscoverSeries {
   network?: string;
   status?: string;
   runtime?: number;
+  poster?: string | null;
   watchers?: number;
   listCount?: number;
 }
@@ -43,50 +42,37 @@ const TABS: { key: string; label: string }[] = [
   { key: 'watched', label: 'MostWatched' },
 ];
 
-// Poster lookups go out to TMDB one show at a time and an individual show can
-// stall for a minute. Cap each one so a single straggler cannot hold up the
-// rest of the grid; a show that times out simply renders without a poster.
-const POSTER_TIMEOUT = 8000;
+interface DiscoverPosterProps {
+  title: string;
+  poster?: string | null;
+}
 
-async function resolvePosters(
-  shows: readonly DiscoverSeries[],
-  onResolved: (tmdbId: number, poster: string | null) => void
-): Promise<void> {
-  const queue = [...shows];
+// A show without artwork, or whose image fails to load, gets a titled placeholder.
+function DiscoverPoster({ title, poster }: DiscoverPosterProps) {
+  const [hasError, setHasError] = useState(false);
 
-  const worker = async () => {
-    while (queue.length) {
-      const show = queue.shift();
+  const handleError = useCallback(() => {
+    setHasError(true);
+  }, []);
 
-      if (!show) {
-        break;
-      }
+  if (!poster || hasError) {
+    return <div className={styles.posterPlaceholder}>{title}</div>;
+  }
 
-      if (!show.tmdbId) {
-        continue;
-      }
-
-      try {
-        const res = await fetchJson<{ poster: string | null }, unknown>({
-          path: `${getQueryPath('/discover/poster')}?tmdbId=${show.tmdbId}`,
-          headers: { 'X-Api-Key': window.Sonarr.apiKey },
-          timeout: POSTER_TIMEOUT,
-        });
-
-        onResolved(show.tmdbId, res.poster ?? null);
-      } catch {
-        onResolved(show.tmdbId, null);
-      }
-    }
-  };
-
-  await Promise.all(Array.from({ length: 6 }, worker));
+  return (
+    <img
+      className={styles.poster}
+      src={poster}
+      alt={title}
+      loading="lazy"
+      onError={handleError}
+    />
+  );
 }
 
 function Discover() {
   const navigate = useNavigate();
   const [activeList, setActiveList] = useState('trending');
-  const [posters, setPosters] = useState<Record<number, string | null>>({});
 
   const {
     data: shows,
@@ -99,27 +85,6 @@ function Discover() {
 
   const { data: library } = useApiQuery<LibrarySeries[]>({ path: '/series' });
 
-  useEffect(() => {
-    if (!shows) {
-      return;
-    }
-
-    let cancelled = false;
-    setPosters({});
-
-    // Publish each poster as it arrives rather than awaiting the whole batch,
-    // so the grid fills in progressively instead of blocking on the slowest.
-    resolvePosters(shows, (tmdbId, poster) => {
-      if (!cancelled) {
-        setPosters((prev) => ({ ...prev, [tmdbId]: poster }));
-      }
-    });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [shows]);
-
   const libraryTvdbIds = useMemo(
     () => new Set((library ?? []).map((s) => s.tvdbId)),
     [library]
@@ -131,9 +96,7 @@ function Discover() {
     return map;
   }, [library]);
 
-  // Every show from the list is shown. Filtering on a resolved poster used to
-  // hide shows whose TMDB lookup failed or timed out, which emptied the grid
-  // entirely when TMDB was unreachable.
+  // Every show from the list is shown; one without a poster gets a placeholder.
   const visibleShows = shows ?? [];
 
   const handleCardPress = (show: DiscoverSeries) => {
@@ -150,8 +113,8 @@ function Discover() {
     navigate(`/add/new?term=${encodeURIComponent(show.title)}`);
   };
 
-  // Only the list itself gates the grid; posters arrive afterwards. Keeping the
-  // already-rendered grid during a background refetch avoids a spinner flash.
+  // Keeping the already-rendered grid during a background refetch avoids a
+  // spinner flash.
   const isLoading = isFetching && !shows;
 
   return (
@@ -202,18 +165,7 @@ function Discover() {
                   onClick={() => handleCardPress(show)}
                 >
                   <div className={styles.posterWrap}>
-                    {posters[show.tmdbId] ? (
-                      <img
-                        className={styles.poster}
-                        src={posters[show.tmdbId] as string}
-                        alt={show.title}
-                        loading="lazy"
-                      />
-                    ) : (
-                      <div className={styles.posterPlaceholder}>
-                        {show.title}
-                      </div>
-                    )}
+                    <DiscoverPoster title={show.title} poster={show.poster} />
 
                     {inLibrary ? (
                       <div className={styles.badge}>

@@ -34,14 +34,4 @@ public class DiscoverController : Controller
 
         return TypedResults.Ok(resources);
     }
-
-    [HttpGet("poster")]
-    [Produces("application/json")]
-    public Ok<DiscoverPosterResource> GetPoster([FromQuery] int tmdbId)
-    {
-        return TypedResults.Ok(new DiscoverPosterResource
-        {
-            Poster = _discoverService.GetTmdbPoster(tmdbId)
-        });
-    }
 }
