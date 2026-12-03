@@ -38,7 +38,7 @@ survive updates — checking with you before anything irreversible.
 > ```
 > This produces the backend in `_output/net10.0` and the frontend in `_output/UI`.
 >
-> **Step 4 — Deploy (native installs).** Stop the Sonarr service. Back up the current `bin` (rename it). Copy `_output/net10.0/*` into the install's `bin\` folder (exclude any `UI` subfolder). **Critical v5 detail:** the web UI must go at `<InstallDir>\UI` — a **sibling of `bin`, not inside it** — otherwise the API works but the web page returns 404 with a log line like `File ...\UI\index.html not found`. Copy `_output/UI/*` there. Start the service.
+> **Step 4 — Deploy (native installs).** Stop the Sonarr service. Back up the current `bin` (rename it). Copy `_output/net10.0/*` into the install's `bin\` folder (exclude any `UI` subfolder). **Critical detail:** a **Release** build serves the web UI from `<InstallDir>\bin\UI`; only a Debug build looks for `<InstallDir>\UI`. Put it in the wrong place and the API works but every page returns 404, with a log line like `File ...\UI\index.html not found` that names the folder Sonarr expects. Copy `_output/UI/*` into `bin\UI`. Start the service.
 >
 > **Step 5 — Make it survive updates.** Sonarr's built-in updater will otherwise replace my custom build with an official one. Disable it: set **Settings → General → Updates → Automatic = off** and mechanism to **External** (or via the API: `PUT /api/v3/config/host` with `updateAutomatically=false`, `updateMechanism="external"`). Docker installs ignore the built-in updater, so this only matters for native installs.
 >
@@ -52,4 +52,4 @@ survive updates — checking with you before anything irreversible.
 
 **Why this works well:** the assistant adapts to *your* OS and install layout, does the backup and verification you'd otherwise forget, and knows the two things that trip people up — the **v5 UI-folder location** and the **auto-update trap**. If you get stuck, paste the error back to it.
 
-> Tested reference: this exact process was used to install the feature on a Windows service install (Sonarr in `C:\ProgramData\Sonarr`, UI at `C:\ProgramData\Sonarr\UI`). Your paths will differ; let the assistant discover them.
+> Tested reference: this exact process was used to install the feature on a Windows service install (Sonarr in `C:\ProgramData\Sonarr`, Release build with the UI at `C:\ProgramData\Sonarr\bin\UI`). Your paths will differ; let the assistant discover them.

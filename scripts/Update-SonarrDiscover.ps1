@@ -6,8 +6,11 @@
 
 .DESCRIPTION
     Runs the backend (dotnet) and frontend (yarn) builds, stops the Sonarr
-    service, copies the output into place (v5 serves its UI from
-    <InstallDir>\UI, NOT <InstallDir>\bin\UI), and restarts the service.
+    service, copies the output into place, and restarts the service.
+
+    UI location: a Release build serves its UI from <InstallDir>\bin\UI. Only
+    a Debug build looks one level up, in <InstallDir>\UI
+    (PathExtensions.GetUiFolder), so this script deploys to bin\UI.
 
     Run this from the repo root after `git rebase upstream/develop`, or any
     time you want to redeploy the latest build.
@@ -87,11 +90,12 @@ if (Test-Path $binDir) {
 }
 
 Write-Step 'Deploying backend -> bin\ …'
-robocopy $backendOut $binDir /E /XD (Join-Path $backendOut 'UI') /NFL /NDL /NJH /NJS /NP | Out-Null
+# /MIR (not /E): libraries upstream drops must not linger in bin\ (the backup above keeps the old set).
+robocopy $backendOut $binDir /MIR /XD (Join-Path $backendOut 'UI') /NFL /NDL /NJH /NJS /NP | Out-Null
 if ($LASTEXITCODE -gt 7) { throw "robocopy (backend) failed with code $LASTEXITCODE" }
 
-Write-Step 'Deploying frontend -> UI\ …  (v5 serves UI from the install root, not bin)'
-robocopy $uiOut (Join-Path $InstallDir 'UI') /MIR /NFL /NDL /NJH /NJS /NP | Out-Null
+Write-Step 'Deploying frontend -> bin\UI\ …  (where a Release build serves it from)'
+robocopy $uiOut (Join-Path $binDir 'UI') /MIR /NFL /NDL /NJH /NJS /NP | Out-Null
 if ($LASTEXITCODE -gt 7) { throw "robocopy (UI) failed with code $LASTEXITCODE" }
 
 Write-Step "Starting service '$ServiceName'…"

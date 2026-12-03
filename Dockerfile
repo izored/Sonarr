@@ -26,11 +26,13 @@ RUN dotnet build src/Sonarr.sln -c Release --nologo
 RUN yarn install --frozen-lockfile \
  && yarn build
 
-# Assemble the runtime layout: binaries in bin/, UI as a sibling of bin/
-RUN mkdir -p /app/bin /app/UI \
+# Assemble the runtime layout: binaries in bin/, UI in bin/UI (a Release build
+# serves it from there; only Debug builds look in ../UI)
+RUN mkdir -p /app/bin \
  && cp -r /src/_output/net10.0/. /app/bin/ \
  && rm -rf /app/bin/UI \
- && cp -r /src/_output/UI/. /app/UI/
+ && mkdir -p /app/bin/UI \
+ && cp -r /src/_output/UI/. /app/bin/UI/
 
 # ---- Runtime stage ----
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
@@ -48,5 +50,5 @@ ENV XDG_CONFIG_HOME=/config \
 VOLUME ["/config", "/tv", "/downloads"]
 EXPOSE 8989
 
-# Sonarr's data (config.xml, DB, logs) lives in /config; UI resolves to /app/UI
+# Sonarr's data (config.xml, DB, logs) lives in /config; UI resolves to /app/bin/UI
 ENTRYPOINT ["dotnet", "/app/bin/Sonarr.Console.dll", "-nobrowser", "-data=/config"]
